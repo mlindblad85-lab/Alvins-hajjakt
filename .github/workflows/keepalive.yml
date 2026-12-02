@@ -1,0 +1,22 @@
+# Håller Supabase-projektet vaket så att topplistorna inte pausas.
+# Gratisprojekt i Supabase pausas efter ungefär en vecka utan aktivitet.
+name: Håll topplistorna vakna
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"   # var tredje dag kl. 06:17 UTC
+  workflow_dispatch: {}      # går att köra för hand under Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fråga topplistorna
+        env:
+          SB_URL: https://aqavtcswlcfxrybplodl.supabase.co
+          SB_KEY: sb_publishable_ANyAUc0ywa2fdw4kqcj7Gg_v4P3Vqv8
+        run: |
+          for t in scores ptb_scores km_scores km_matches; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$SB_URL/rest/v1/$t?select=id&limit=1" -H "apikey: $SB_KEY")
+            echo "$t: $code"
+          done
